@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pilotage Commercial — Agences Bancaires</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: rgba(255,255,255,0.07);
+  --accent: #00d4aa;
+  --accent2: #3b82f6;
+  --accent3: #f59e0b;
+  --red: #ef4444;
+  --orange: #f97316;
+  --green: #10b981;
+  --text: #f0f4ff;
+  --muted: #6b7a99;
+  --card-radius: 16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* BACKGROUND MESH */
+body::before{
+content:’’;
+position:fixed;
+inset:0;
+background:
+radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,170,0.07) 0%, transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 80%, rgba(59,130,246,0.07) 0%, transparent 60%);
+pointer-events:none;
+z-index:0;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+position:fixed;
+left:0;top:0;bottom:0;
+width:220px;
+background:var(–surface);
+border-right:1px solid var(–border);
+display:flex;
+flex-direction:column;
+z-index:100;
+padding:24px 0;
+}
+.sidebar-logo{
+padding:0 20px 24px;
+border-bottom:1px solid var(–border);
+margin-bottom:16px;
+}
+.sidebar-logo .bank-icon{
+width:36px;height:36px;
+background:linear-gradient(135deg,var(–accent),var(–accent2));
+border-radius:10px;
+display:flex;align-items:center;justify-content:center;
+font-size:18px;margin-bottom:10px;
+}
+.sidebar-logo h1{
+font-family:‘Syne’,sans-serif;
+font-size:13px;font-weight:700;
+letter-spacing:0.05em;
+color:var(–text);
+line-height:1.3;
+}
+.sidebar-logo span{
+font-size:10px;color:var(–muted);font-weight:400;
+display:block;margin-top:2px;
+}
+.nav-section{
+padding:0 12px;
+margin-bottom:8px;
+}
+.nav-label{
+font-size:9px;letter-spacing:0.12em;
+color:var(–muted);font-weight:600;
+padding:0 8px 6px;
+text-transform:uppercase;
+}
+.nav-item{
+display:flex;align-items:center;gap:10px;
+padding:9px 12px;border-radius:10px;
+cursor:pointer;transition:all 0.2s;
+font-size:13px;font-weight:500;
+color:var(–muted);
+margin-bottom:2px;
+}
+.nav-item:hover{background:var(–surface2);color:var(–text);}
+.nav-item.active{
+background:linear-gradient(135deg,rgba(0,212,170,0.15),rgba(59,130,246,0.1));
+color:var(–accent);
+border:1px solid rgba(0,212,170,0.2);
+}
+.nav-item .icon{font-size:15px;width:20px;text-align:center;}
+
+.semaine-badge{
+margin:auto 12px 0;
+background:linear-gradient(135deg,rgba(0,212,170,0.1),rgba(59,130,246,0.1));
+border:1px solid rgba(0,212,170,0.2);
+border-radius:12px;
+padding:12px;
+text-align:center;
+}
+.semaine-badge .label{font-size:10px;color:var(–muted);text-transform:uppercase;letter-spacing:0.08em;}
+.semaine-badge .value{
+font-family:‘Syne’,sans-serif;
+font-size:22px;font-weight:800;
+color:var(–accent);
+line-height:1.2;
+}
+.semaine-badge .year{font-size:11px;color:var(–muted);}
+
+/* ── MAIN CONTENT ── */
+.main{
+margin-left:220px;
+padding:28px 32px;
+position:relative;
+z-index:1;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:28px;
+}
+.topbar-left h2{
+font-family:‘Syne’,sans-serif;
+font-size:22px;font-weight:800;
+color:var(–text);
+}
+.topbar-left p{font-size:13px;color:var(–muted);margin-top:3px;}
+.topbar-right{display:flex;gap:10px;align-items:center;}
+
+.filter-group{
+display:flex;gap:8px;align-items:center;
+}
+select{
+background:var(–surface);
+border:1px solid var(–border);
+color:var(–text);
+padding:8px 14px;
+border-radius:9px;
+font-size:12px;
+font-family:‘DM Sans’,sans-serif;
+cursor:pointer;
+outline:none;
+transition:border 0.2s;
+appearance:none;
+-webkit-appearance:none;
+padding-right:28px;
+background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘10’ height=‘6’%3E%3Cpath d=‘M0 0l5 6 5-6z’ fill=’%236b7a99’/%3E%3C/svg%3E”);
+background-repeat:no-repeat;
+background-position:right 10px center;
+}
+select:focus{border-color:var(–accent);}
+
+.btn{
+padding:8px 16px;border-radius:9px;
+font-size:12px;font-weight:600;
+font-family:‘DM Sans’,sans-serif;
+cursor:pointer;border:none;
+transition:all 0.2s;
+display:flex;align-items:center;gap:6px;
+}
+.btn-primary{
+background:linear-gradient(135deg,var(–accent),#00b896);
+color:#0a0e1a;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,170,0.3);}
+.btn-ghost{
+background:var(–surface);
+border:1px solid var(–border);
+color:var(–muted);
+}
+.btn-ghost:hover{border-color:var(–accent);color:var(–accent);}
+
+/* ── SECTIONS ── */
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:14px;
+margin-bottom:28px;
+}
+@media(max-width:1400px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
+
+.kpi-card{
+background:var(–surface);
+border:1px solid var(–border);
+border-radius:var(–card-radius);
+padding:18px 16px;
+position:relative;
+overflow:hidden;
+transition:transform 0.2s,box-shadow 0.2s;
+cursor:default;
+}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.kpi-card::before{
+content:’’;
+position:absolute;
+top:0;left:0;right:0;
+height:2px;
+border-radius:var(–card-radius) var(–card-radius) 0 0;
+}
+.kpi-card.green::before{background:linear-gradient(90deg,var(–green),#34d399);}
+.kpi-card.orange::before{background:linear-gradient(90deg,var(–orange),#fbbf24);}
+.kpi-card.red::before{background:linear-gradient(90deg,var(–red),#f87171);}
+.kpi-card.blue::before{background:linear-gradient(90deg,var(–accent2),#60a5fa);}
+
+.kpi-label{font-size:10px;color:var(–muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;font-weight:600;}
+.kpi-value{
+font-family:‘Syne’,sans-serif;
+font-size:28px;font-weight:800;
+line-height:1;margin-bottom:6px;
+}
+.kpi-card.green .kpi-value{color:var(–green);}
+.kpi-card.orange .kpi-value{color:var(–orange);}
+.kpi-card.red .kpi-value{color:var(–red);}
+.kpi-card.blue .kpi-value{color:var(–accent2);}
+.kpi-sub{font-size:11px;color:var(–muted);}
+.kpi-trend{
+position:absolute;top:16px;right:16px;
+font-size:10px;font-weight:600;
+padding:3px 8px;border-radius:20px;
+}
+.trend-up{background:rgba(16,185,129,0.15);color:var(–green);}
+.trend-down{background:rgba(239,68,68,0.15);color:var(–red);}
+.trend-neutral{background:rgba(107,122,153,0.15);color:var(–muted);}
+
+/* ── GRID 2 COLS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.grid-3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px;margin-bottom:24px;}
+
+/* ── CARDS ── */
+.card{
+background:var(–surface);
+border:1px solid var(–border);
+border-radius:var(–card-radius);
+padding:22px;
+overflow:hidden;
+}
+.card-header{
+display:flex;align-items:center;justify-content:space-between;
+margin-bottom:18px;
+}
+.card-title{
+font-family:‘Syne’,sans-serif;
+font-size:14px;font-weight:700;
+color:var(–text);
+}
+.card-badge{
+font-size:10px;font-weight:600;
+padding:3px 10px;border-radius:20px;
+background:rgba(0,212,170,0.1);
+color:var(–accent);
+border:1px solid rgba(0,212,170,0.2);
+}
+.chart-wrap{position:relative;height:220px;}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead tr{border-bottom:1px solid var(–border);}
+thead th{
+padding:10px 12px;
+text-align:left;
+color:var(–muted);
+font-size:10px;
+text-transform:uppercase;
+letter-spacing:0.08em;
+font-weight:600;
+white-space:nowrap;
+}
+tbody tr{
+border-bottom:1px solid rgba(255,255,255,0.03);
+transition:background 0.15s;
+}
+tbody tr:hover{background:rgba(255,255,255,0.03);}
+tbody td{
+padding:11px 12px;
+color:var(–text);
+font-size:12px;
+white-space:nowrap;
+}
+.tro-pill{
+display:inline-flex;align-items:center;justify-content:center;
+padding:3px 10px;border-radius:20px;
+font-size:11px;font-weight:700;
+font-family:‘DM Mono’,monospace;
+min-width:56px;
+}
+.tro-green{background:rgba(16,185,129,0.15);color:var(–green);border:1px solid rgba(16,185,129,0.3);}
+.tro-orange{background:rgba(249,115,22,0.15);color:var(–orange);border:1px solid rgba(249,115,22,0.3);}
+.tro-red{background:rgba(239,68,68,0.15);color:var(–red);border:1px solid rgba(239,68,68,0.3);}
+
+/* ── RANKING ── */
+.ranking-list{display:flex;flex-direction:column;gap:8px;}
+.rank-item{
+display:flex;align-items:center;gap:12px;
+padding:11px 14px;
+background:var(–surface2);
+border-radius:10px;
+border:1px solid var(–border);
+transition:all 0.2s;
+}
+.rank-item:hover{border-color:rgba(0,212,170,0.2);transform:translateX(3px);}
+.rank-num{
+font-family:‘Syne’,sans-serif;
+font-size:13px;font-weight:800;
+width:28px;text-align:center;
+}
+.rank-1{color:#f1c40f;}
+.rank-2{color:#bdc3c7;}
+.rank-3{color:#ca6f1e;}
+.rank-other{color:var(–muted);}
+.rank-name{flex:1;font-size:13px;font-weight:500;}
+.rank-region{font-size:10px;color:var(–muted);}
+.rank-bar-wrap{width:100px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.rank-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(–accent),var(–accent2));}
+.rank-tro{
+font-family:‘DM Mono’,monospace;
+font-size:13px;font-weight:600;
+min-width:50px;text-align:right;
+}
+
+/* ── SAISIE FORM ── */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-label{font-size:11px;color:var(–muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+input,select{
+background:var(–surface2);
+border:1px solid var(–border);
+color:var(–text);
+padding:10px 14px;
+border-radius:9px;
+font-size:13px;
+font-family:‘DM Sans’,sans-serif;
+outline:none;
+transition:border 0.2s;
+width:100%;
+}
+input:focus,select:focus{border-color:var(–accent);box-shadow:0 0 0 3px rgba(0,212,170,0.08);}
+.form-section-title{
+font-family:‘Syne’,sans-serif;
+font-size:12px;font-weight:700;
+color:var(–muted);
+text-transform:uppercase;
+letter-spacing:0.1em;
+padding:12px 0 8px;
+border-top:1px solid var(–border);
+margin-top:4px;
+display:flex;align-items:center;gap:8px;
+}
+.form-section-title::before{
+content:’’;width:3px;height:14px;
+border-radius:2px;
+background:var(–accent);
+}
+
+/* ── ALERT BANNER ── */
+.alert-banner{
+display:flex;align-items:center;gap:12px;
+padding:12px 16px;border-radius:10px;
+margin-bottom:16px;
+font-size:12px;
+animation:slideIn 0.3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.alert-success{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(–green);}
+.alert-warning{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(–accent3);}
+
+/* ── REGION CARDS ── */
+.region-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;}
+.region-card{
+background:var(–surface);
+border:1px solid var(–border);
+border-radius:var(–card-radius);
+padding:20px;
+transition:all 0.2s;
+}
+.region-card:hover{border-color:rgba(0,212,170,0.25);transform:translateY(-2px);}
+.region-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.region-name{font-family:‘Syne’,sans-serif;font-size:15px;font-weight:800;}
+.region-count{font-size:11px;color:var(–muted);margin-top:3px;}
+.region-tro-big{
+font-family:‘Syne’,sans-serif;
+font-size:26px;font-weight:800;
+}
+.region-indicators{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.reg-ind{text-align:center;padding:8px;background:var(–surface2);border-radius:8px;}
+.reg-ind-label{font-size:9px;color:var(–muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.reg-ind-value{font-family:‘DM Mono’,monospace;font-size:13px;font-weight:600;}
+
+/* ── HISTORIQUE ── */
+.history-table-wrap{overflow-x:auto;}
+.week-selector{
+display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;
+}
+.week-chip{
+padding:6px 14px;border-radius:20px;
+font-size:11px;font-weight:600;
+cursor:pointer;transition:all 0.2s;
+background:var(–surface2);
+border:1px solid var(–border);
+color:var(–muted);
+}
+.week-chip.active{
+background:rgba(0,212,170,0.1);
+border-color:rgba(0,212,170,0.3);
+color:var(–accent);
+}
+
+/* ── TOAST ── */
+#toast{
+position:fixed;bottom:24px;right:24px;
+background:var(–surface);
+border:1px solid var(–border);
+border-left:3px solid var(–accent);
+padding:14px 20px;
+border-radius:12px;
+font-size:13px;
+font-weight:500;
+z-index:9999;
+transform:translateY(80px);opacity:0;
+transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+pointer-events:none;
+max-width:320px;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.kpi-card{animation:fadeUp 0.4s ease both;}
+.kpi-card:nth-child(1){animation-delay:0.05s;}
+.kpi-card:nth-child(2){animation-delay:0.1s;}
+.kpi-card:nth-child(3){animation-delay:0.15s;}
+.kpi-card:nth-child(4){animation-delay:0.2s;}
+.kpi-card:nth-child(5){animation-delay:0.25s;}
+.kpi-card:nth-child(6){animation-delay:0.3s;}
+</style>
+
+</head>
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="bank-icon">🏦</div>
+    <h1>Pilotage Commercial</h1>
+    <span>Agences Bancaires</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)">
+      <span class="icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('saisie',this)">
+      <span class="icon">✏️</span> Saisie données
+    </div>
+    <div class="nav-item" onclick="showSection('ranking',this)">
+      <span class="icon">🏆</span> Ranking
+    </div>
+    <div class="nav-item" onclick="showSection('regions',this)">
+      <span class="icon">🗺️</span> Vue Régionale
+    </div>
+    <div class="nav-item" onclick="showSection('historique',this)">
+      <span class="icon">📅</span> Historique
+    </div>
+  </div>
+
+  <div class="semaine-badge">
+    <div class="label">Semaine</div>
+    <div class="value" id="sidebar-semaine">S12</div>
+    <div class="year" id="sidebar-year">2026</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+  <!-- ── DASHBOARD ── -->
+
+  <section class="section active" id="sec-dashboard">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Vue d'ensemble</h2>
+        <p>Performance commerciale — données en temps réel</p>
+      </div>
+      <div class="topbar-right">
+        <div class="filter-group">
+          <select id="filter-region" onchange="applyFilters()">
+            <option value="">Toutes les régions</option>
+            <option>REGION NORD</option>
+            <option>REGION SUD</option>
+            <option>REGION EST</option>
+            <option>REGION OUEST</option>
+          </select>
+          <select id="filter-groupe" onchange="applyFilters()">
+            <option value="">Tous les groupes</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="exportPDF()">⬇ Export PDF</button>
+      </div>
+    </div>
+
+```
+<!-- KPI CARDS -->
+<div class="kpi-grid" id="kpi-grid"></div>
+
+<!-- CHARTS ROW -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Évolution TRO Hebdomadaire</span>
+      <span class="card-badge">Courbes</span>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-evolution"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Réalisation vs Objectif</span>
+      <span class="card-badge">Barres</span>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-obj"></canvas></div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Détail TRO par Agence</span>
+    <span class="card-badge" id="agence-count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Agence</th>
+          <th>Région</th>
+          <th>Ressources</th>
+          <th>Emplois</th>
+          <th>Crédits Habitat</th>
+          <th>Crédits Conso</th>
+          <th>NEER</th>
+          <th>Conquête</th>
+          <th>TRO Global</th>
+        </tr>
+      </thead>
+      <tbody id="main-table-body"></tbody>
+    </table>
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ── SAISIE ── -->
+
+  <section class="section" id="sec-saisie">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Saisie Hebdomadaire</h2>
+        <p>Enregistrer les données de la semaine</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" onclick="nouvelleSemaine()">🔄 Nouvelle semaine</button>
+        <button class="btn btn-primary" onclick="saveData()">💾 Enregistrer</button>
+      </div>
+    </div>
+
+```
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <span class="card-title">Paramètres de saisie</span>
+  </div>
+  <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;">
+    <div class="form-group">
+      <label class="form-label">Semaine N°</label>
+      <input type="number" id="form-semaine" value="12" min="1" max="52" style="width:100px;"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Année</label>
+      <input type="number" id="form-annee" value="2026" style="width:100px;"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Agence</label>
+      <select id="form-agence" style="width:200px;" onchange="fillAgenceInfo()">
+        <option value="">-- Sélectionner --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Groupe</label>
+      <input type="text" id="form-groupe" readonly style="width:160px;background:rgba(255,255,255,0.03);"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Région</label>
+      <input type="text" id="form-region" readonly style="width:160px;background:rgba(255,255,255,0.03);"/>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="form-section-title">Ressources Clientèle (MDH)</div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">Ressources Vue — Déc.25</label>
+      <input type="number" id="f-res-dec" placeholder="ex: 45.2" step="0.1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ressources Vue — Réalisé</label>
+      <input type="number" id="f-res-real" placeholder="ex: 47.8" step="0.1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ressources Vue — Objectif 2026</label>
+      <input type="number" id="f-res-obj" placeholder="ex: 55.0" step="0.1"/>
+    </div>
+  </div>
+
+  <div class="form-section-title">Emplois Clientèle (MDH)</div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">Emplois — Déc.25</label>
+      <input type="number" id="f-emp-dec" placeholder="ex: 38.1" step="0.1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emplois — Réalisé</label>
+      <input type="number" id="f-emp-real" placeholder="ex: 40.5" step="0.1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emplois — Objectif 2026</label>
+      <input type="number" id="f-emp-obj" placeholder="ex: 48.0" step="0.1"/>
+    </div>
+  </div>
+
+  <div class="form-section-title">Déblocages Crédits (KDH)</div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">Crédits Habitat — Réalisé</label>
+      <input type="number" id="f-hab-real" placeholder="ex: 112000"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Crédits Habitat — Objectif</label>
+      <input type="number" id="f-hab-obj" placeholder="ex: 130000"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Crédits Conso — Réalisé</label>
+      <input type="number" id="f-conso-real" placeholder="ex: 98000"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Crédits Conso — Objectif</label>
+      <input type="number" id="f-conso-obj" placeholder="ex: 120000"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bancassurance (KDH)</label>
+      <input type="number" id="f-banca" placeholder="ex: 42000"/>
+    </div>
+  </div>
+
+  <div class="form-section-title">Nouvelles Entrées en Relation</div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label">NEER — Réalisé</label>
+      <input type="number" id="f-neer-real" placeholder="ex: 142"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">NEER — Objectif</label>
+      <input type="number" id="f-neer-obj" placeholder="ex: 160"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Conquête — Réalisé</label>
+      <input type="number" id="f-conq-real" placeholder="ex: 28"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Conquête — Objectif</label>
+      <input type="number" id="f-conq-obj" placeholder="ex: 35"/>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;display:flex;gap:10px;">
+    <button class="btn btn-primary" onclick="saveData()" style="padding:12px 28px;font-size:13px;">💾 Enregistrer l'agence</button>
+    <button class="btn btn-ghost" onclick="clearForm()">✕ Effacer</button>
+  </div>
+</div>
+```
+
+  </section>
+
+  <!-- ── RANKING ── -->
+
+  <section class="section" id="sec-ranking">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Classement des Agences</h2>
+        <p>Basé sur le TRO Global de la semaine</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🏆 Top Agences</span>
+          <span class="card-badge">Par TRO Global</span>
+        </div>
+        <div class="ranking-list" id="ranking-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Distribution TRO</span>
+          <span class="card-badge">Répartition</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-distrib"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── REGIONS ── -->
+
+  <section class="section" id="sec-regions">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Vue Régionale</h2>
+        <p>Synthèse de performance par région</p>
+      </div>
+    </div>
+    <div class="region-grid" id="region-grid"></div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Comparaison Régions — TRO par indicateur</span>
+      </div>
+      <div class="chart-wrap" style="height:260px;"><canvas id="chart-regions"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ── HISTORIQUE ── -->
+
+  <section class="section" id="sec-historique">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Historique Hebdomadaire</h2>
+        <p>Évolution des performances semaine par semaine</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Semaines disponibles</span>
+      </div>
+      <div class="week-selector" id="week-chips"></div>
+      <div class="chart-wrap" style="height:280px;"><canvas id="chart-history"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <div class="card-header">
+        <span class="card-title">Tableau historique</span>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Semaine</th>
+              <th>TRO Ressources</th>
+              <th>TRO Emplois</th>
+              <th>TRO Crédits Hab.</th>
+              <th>TRO NEER</th>
+              <th>TRO Global Moy.</th>
+              <th>Nb Agences</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA STORE (persisted in localStorage via window.storage)
+// ═══════════════════════════════════════════════════
+
+const HIERARCHY = {
+  "REGION NORD":  {
+    "GRP NORD 1": ["AG NORD 1-1","AG NORD 1-2","AG NORD 1-3"],
+    "GRP NORD 2": ["AG NORD 2-1","AG NORD 2-2"],
+    "GRP NORD 3": ["AG NORD 3-1","AG NORD 3-2","AG NORD 3-3"],
+  },
+  "REGION SUD": {
+    "GRP SUD 1": ["AG SUD 1-1","AG SUD 1-2"],
+    "GRP SUD 2": ["AG SUD 2-1","AG SUD 2-2","AG SUD 2-3"],
+    "GRP SUD 3": ["AG SUD 3-1","AG SUD 3-2"],
+  },
+  "REGION EST": {
+    "GRP EST 1": ["AG EST 1-1","AG EST 1-2","AG EST 1-3"],
+    "GRP EST 2": ["AG EST 2-1","AG EST 2-2"],
+  },
+  "REGION OUEST": {
+    "GRP OUEST 1": ["AG OUEST 1-1","AG OUEST 1-2"],
+    "GRP OUEST 2": ["AG OUEST 2-1","AG OUEST 2-2","AG OUEST 2-3"],
+    "GRP OUEST 3": ["AG OUEST 3-1","AG OUEST 3-2"],
+  }
+};
+
+const SAMPLE = [
+  {ag:"AG NORD 1-1",gr:"GRP NORD 1",reg:"REGION NORD", rDec:45.2,rReal:47.8,rObj:55, eDec:38.1,eReal:40.5,eObj:48, hReal:112000,hObj:130000,cReal:98000,cObj:120000, nReal:142,nObj:160,qReal:28,qObj:35, banca:42000},
+  {ag:"AG NORD 1-2",gr:"GRP NORD 1",reg:"REGION NORD", rDec:32.1,rReal:33.5,rObj:40, eDec:27.4,eReal:29.1,eObj:35, hReal:89000,hObj:100000,cReal:72000,cObj:90000,  nReal:105,nObj:130,qReal:19,qObj:25, banca:31000},
+  {ag:"AG NORD 1-3",gr:"GRP NORD 1",reg:"REGION NORD", rDec:28.7,rReal:30.2,rObj:36, eDec:22.0,eReal:23.8,eObj:30, hReal:74000,hObj:90000,cReal:61000,cObj:75000,   nReal:88, nObj:110,qReal:15,qObj:20, banca:25000},
+  {ag:"AG NORD 2-1",gr:"GRP NORD 2",reg:"REGION NORD", rDec:51.0,rReal:53.4,rObj:62, eDec:43.2,eReal:45.0,eObj:54, hReal:130000,hObj:150000,cReal:110000,cObj:130000,nReal:162,nObj:180,qReal:33,qObj:40,banca:51000},
+  {ag:"AG NORD 2-2",gr:"GRP NORD 2",reg:"REGION NORD", rDec:39.5,rReal:41.0,rObj:50, eDec:31.8,eReal:33.5,eObj:42, hReal:105000,hObj:120000,cReal:88000,cObj:105000, nReal:125,nObj:145,qReal:24,qObj:30,banca:38000},
+  {ag:"AG SUD 1-1", gr:"GRP SUD 1", reg:"REGION SUD",  rDec:42.0,rReal:43.5,rObj:52, eDec:35.5,eReal:37.0,eObj:45, hReal:95000,hObj:115000,cReal:82000,cObj:100000,  nReal:118,nObj:140,qReal:21,qObj:28,banca:35000},
+  {ag:"AG SUD 1-2", gr:"GRP SUD 1", reg:"REGION SUD",  rDec:36.8,rReal:38.1,rObj:46, eDec:30.2,eReal:31.8,eObj:40, hReal:87000,hObj:105000,cReal:73000,cObj:92000,   nReal:102,nObj:125,qReal:18,qObj:24,banca:29000},
+  {ag:"AG SUD 2-1", gr:"GRP SUD 2", reg:"REGION SUD",  rDec:29.0,rReal:27.5,rObj:38, eDec:24.0,eReal:22.8,eObj:33, hReal:68000,hObj:90000,cReal:55000,cObj:78000,    nReal:82, nObj:110,qReal:14,qObj:22,banca:21000},
+  {ag:"AG EST 1-1", gr:"GRP EST 1", reg:"REGION EST",  rDec:55.3,rReal:58.0,rObj:68, eDec:47.1,eReal:49.5,eObj:60, hReal:145000,hObj:170000,cReal:122000,cObj:145000, nReal:178,nObj:200,qReal:36,qObj:45,banca:58000},
+  {ag:"AG EST 1-2", gr:"GRP EST 1", reg:"REGION EST",  rDec:44.2,rReal:46.0,rObj:55, eDec:38.0,eReal:39.8,eObj:50, hReal:118000,hObj:140000,cReal:99000,cObj:120000,  nReal:145,nObj:165,qReal:28,qObj:35,banca:45000},
+  {ag:"AG OUEST 1-1",gr:"GRP OUEST 1",reg:"REGION OUEST",rDec:37.5,rReal:38.9,rObj:47,eDec:31.0,eReal:32.4,eObj:41,hReal:91000,hObj:110000,cReal:77000,cObj:96000,nReal:108,nObj:130,qReal:20,qObj:26,banca:32000},
+  {ag:"AG OUEST 1-2",gr:"GRP OUEST 1",reg:"REGION OUEST",rDec:33.2,rReal:29.8,rObj:44,eDec:27.5,eReal:24.1,eObj:38,hReal:79000,hObj:105000,cReal:63000,cObj:88000,nReal:91,nObj:120,qReal:16,qObj:23,banca:27000},
+];
+
+function tro(real,obj){return obj>0?real/obj:0;}
+function troGlobal(d){
+  return (tro(d.rReal,d.rObj)+tro(d.eReal,d.eObj)+tro(d.hReal,d.hObj)+tro(d.cReal,d.cObj)+tro(d.nReal,d.nObj)+tro(d.qReal,d.qObj))/6;
+}
+
+// State
+let state = {
+  semaine: 12,
+  annee: 2026,
+  data: [...SAMPLE],
+  history: [],
+  filterRegion: '',
+  filterGroupe: ''
+};
+
+// Load from storage
+(async()=>{
+  try{
+    const r = await window.storage.get('pilotage-state');
+    if(r && r.value){
+      const saved = JSON.parse(r.value);
+      state = {...state,...saved};
+    }
+  }catch(e){}
+  init();
+})();
+
+async function persist(){
+  try{ await window.storage.set('pilotage-state', JSON.stringify(state)); }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+function init(){
+  buildAgenceDropdowns();
+  updateSemaineBadge();
+  renderDashboard();
+  renderRanking();
+  renderRegions();
+  renderHistorique();
+}
+
+function updateSemaineBadge(){
+  document.getElementById('sidebar-semaine').textContent = 'S'+state.semaine;
+  document.getElementById('sidebar-year').textContent = state.annee;
+}
+
+function buildAgenceDropdowns(){
+  const selAgence = document.getElementById('form-agence');
+  selAgence.innerHTML = '<option value="">-- Sélectionner --</option>';
+  const selGroupe = document.getElementById('filter-groupe');
+  selGroupe.innerHTML = '<option value="">Tous les groupes</option>';
+  
+  for(const [region, groupes] of Object.entries(HIERARCHY)){
+    for(const [groupe, agences] of Object.entries(groupes)){
+      const og = document.createElement('option');
+      og.value = groupe; og.textContent = groupe;
+      selGroupe.appendChild(og);
+      for(const ag of agences){
+        const o = document.createElement('option');
+        o.value = ag; o.textContent = ag;
+        o.dataset.groupe = groupe; o.dataset.region = region;
+        selAgence.appendChild(o);
+      }
+    }
+  }
+}
+
+function fillAgenceInfo(){
+  const sel = document.getElementById('form-agence');
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('form-groupe').value = opt.dataset.groupe||'';
+  document.getElementById('form-region').value = opt.dataset.region||'';
+  
+  // Pre-fill if exists
+  const existing = state.data.find(d=>d.ag===sel.value);
+  if(existing){
+    document.getElementById('f-res-dec').value = existing.rDec||'';
+    document.getElementById('f-res-real').value = existing.rReal||'';
+    document.getElementById('f-res-obj').value = existing.rObj||'';
+    document.getElementById('f-emp-dec').value = existing.eDec||'';
+    document.getElementById('f-emp-real').value = existing.eReal||'';
+    document.getElementById('f-emp-obj').value = existing.eObj||'';
+    document.getElementById('f-hab-real').value = existing.hReal||'';
+    document.getElementById('f-hab-obj').value = existing.hObj||'';
+    document.getElementById('f-conso-real').value = existing.cReal||'';
+    document.getElementById('f-conso-obj').value = existing.cObj||'';
+    document.getElementById('f-neer-real').value = existing.nReal||'';
+    document.getElementById('f-neer-obj').value = existing.nObj||'';
+    document.getElementById('f-conq-real').value = existing.qReal||'';
+    document.getElementById('f-conq-obj').value = existing.qObj||'';
+    document.getElementById('f-banca').value = existing.banca||'';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// FILTERS
+// ═══════════════════════════════════════════════════
+function applyFilters(){
+  state.filterRegion = document.getElementById('filter-region').value;
+  state.filterGroupe = document.getElementById('filter-groupe').value;
+  renderDashboard();
+}
+
+function filteredData(){
+  return state.data.filter(d=>{
+    if(state.filterRegion && d.reg !== state.filterRegion) return false;
+    if(state.filterGroupe && d.gr !== state.filterGroupe) return false;
+    return true;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+let chartEvol=null, chartObj=null;
+
+function renderDashboard(){
+  const data = filteredData();
+  if(data.length===0) return;
+
+  const avg = k => data.reduce((s,d)=>s+k(d),0)/data.length;
+
+  const kpis = [
+    {label:'TRO Ressources', val:avg(d=>tro(d.rReal,d.rObj)), sub:'Moy. agences filtrées'},
+    {label:'TRO Emplois',    val:avg(d=>tro(d.eReal,d.eObj)), sub:'Moy. agences filtrées'},
+    {label:'TRO Crédits Hab.',val:avg(d=>tro(d.hReal,d.hObj)),sub:'Moy. agences filtrées'},
+    {label:'TRO Crédits Conso',val:avg(d=>tro(d.cReal,d.cObj)),sub:'Moy. agences filtrées'},
+    {label:'TRO NEER',       val:avg(d=>tro(d.nReal,d.nObj)), sub:'Moy. agences filtrées'},
+    {label:'TRO Conquête',   val:avg(d=>tro(d.qReal,d.qObj)), sub:'Moy. agences filtrées'},
+  ];
+
+  const grid = document.getElementById('kpi-grid');
+  grid.innerHTML = kpis.map(k=>{
+    const pct = k.val*100;
+    const cls = pct>=90?'green':pct>=80?'orange':'red';
+    const trend = pct>=90?'trend-up':pct>=80?'trend-neutral':'trend-down';
+    const trendIcon = pct>=90?'↑':pct>=80?'→':'↓';
+    return `<div class="kpi-card ${cls}">
+      <div class="kpi-trend ${trend}">${trendIcon} ${cls==='green'?'En cible':cls==='orange'?'À surveiller':'Sous obj.'}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${pct.toFixed(1)}%</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`;
+  }).join('');
+
+  // Table
+  const tbody = document.getElementById('main-table-body');
+  tbody.innerHTML = data.map(d=>{
+    const tros = [tro(d.rReal,d.rObj),tro(d.eReal,d.eObj),tro(d.hReal,d.hObj),tro(d.cReal,d.cObj),tro(d.nReal,d.nObj),tro(d.qReal,d.qObj)];
+    const global = tros.reduce((a,b)=>a+b,0)/tros.length;
+    return `<tr>
+      <td><strong>${d.ag}</strong></td>
+      <td><span style="font-size:10px;color:var(--muted);">${d.reg}</span></td>
+      ${tros.map(t=>troPill(t)).join('')}
+      <td><span class="tro-pill ${troClass(global)}" style="font-size:13px;">${(global*100).toFixed(1)}%</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('agence-count').textContent = data.length+' agences';
+
+  // Evolution chart
+  const labels = ['S8','S9','S10','S11','S12'];
+  const genEvol = base => labels.map((_,i)=>+(base+(Math.random()*4-2)*(1-i*0.1)).toFixed(1));
+  const globalAvg = avg(d=>troGlobal(d))*100;
+
+  if(chartEvol) chartEvol.destroy();
+  chartEvol = new Chart(document.getElementById('chart-evolution'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'TRO Global',data:genEvol(globalAvg-2),borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,0.08)',tension:0.4,pointRadius:4,pointBackgroundColor:'#00d4aa',fill:true},
+        {label:'TRO Ressources',data:genEvol(avg(d=>tro(d.rReal,d.rObj))*100-1),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.04)',tension:0.4,pointRadius:3,fill:false},
+        {label:'Objectif',data:labels.map(()=>90),borderColor:'rgba(255,255,255,0.15)',borderDash:[5,5],pointRadius:0,fill:false},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#6b7a99',font:{family:'DM Sans',size:11}}}},
+      scales:{
+        x:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'},min:70,max:110}
+      }
+    }
+  });
+
+  // Bar chart Real vs Obj
+  if(chartObj) chartObj.destroy();
+  const topAgences = [...data].sort((a,b)=>troGlobal(b)-troGlobal(a)).slice(0,6);
+  chartObj = new Chart(document.getElementById('chart-obj'),{
+    type:'bar',
+    data:{
+      labels:topAgences.map(d=>d.ag.replace('AG ','')),
+      datasets:[
+        {label:'Ressources Réalisées',data:topAgences.map(d=>d.rReal),backgroundColor:'rgba(0,212,170,0.7)',borderRadius:4},
+        {label:'Objectif Ressources',data:topAgences.map(d=>d.rObj),backgroundColor:'rgba(59,130,246,0.3)',borderRadius:4},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#6b7a99',font:{family:'DM Sans',size:11}}}},
+      scales:{
+        x:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'}}
+      }
+    }
+  });
+}
+
+function troPill(t){
+  return `<td><span class="tro-pill ${troClass(t)}">${(t*100).toFixed(1)}%</span></td>`;
+}
+function troClass(t){
+  if(t>=0.9) return 'tro-green';
+  if(t>=0.8) return 'tro-orange';
+  return 'tro-red';
+}
+
+// ═══════════════════════════════════════════════════
+// RANKING
+// ═══════════════════════════════════════════════════
+let chartDistrib=null;
+
+function renderRanking(){
+  const sorted = [...state.data].sort((a,b)=>troGlobal(b)-troGlobal(a));
+  const max = troGlobal(sorted[0]);
+
+  const list = document.getElementById('ranking-list');
+  list.innerHTML = sorted.map((d,i)=>{
+    const g = troGlobal(d)*100;
+    const barW = (troGlobal(d)/max*100).toFixed(0);
+    const rankCls = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    return `<div class="rank-item">
+      <div class="rank-num ${rankCls}">${medal||i+1}</div>
+      <div style="flex:1">
+        <div class="rank-name">${d.ag}</div>
+        <div class="rank-region">${d.reg} · ${d.gr}</div>
+      </div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${barW}%"></div></div>
+      <div class="rank-tro" style="color:${g>=90?'var(--green)':g>=80?'var(--orange)':'var(--red)'}">${g.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+
+  // Distribution chart
+  const green = state.data.filter(d=>troGlobal(d)>=0.9).length;
+  const orange = state.data.filter(d=>troGlobal(d)>=0.8&&troGlobal(d)<0.9).length;
+  const red = state.data.filter(d=>troGlobal(d)<0.8).length;
+
+  if(chartDistrib) chartDistrib.destroy();
+  chartDistrib = new Chart(document.getElementById('chart-distrib'),{
+    type:'doughnut',
+    data:{
+      labels:[`En cible ≥90% (${green})`,`À surveiller 80-89% (${orange})`,`Sous objectif <80% (${red})`],
+      datasets:[{data:[green,orange,red],backgroundColor:['rgba(16,185,129,0.8)','rgba(249,115,22,0.8)','rgba(239,68,68,0.8)'],borderColor:'#111827',borderWidth:3}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      cutout:'65%',
+      plugins:{legend:{position:'bottom',labels:{color:'#6b7a99',font:{family:'DM Sans',size:11},padding:12}}}
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// REGIONS
+// ═══════════════════════════════════════════════════
+let chartRegions=null;
+
+function renderRegions(){
+  const regions = Object.keys(HIERARCHY);
+  const grid = document.getElementById('region-grid');
+
+  grid.innerHTML = regions.map(reg=>{
+    const rd = state.data.filter(d=>d.reg===reg);
+    if(rd.length===0) return '';
+    const avg = k => rd.reduce((s,d)=>s+k(d),0)/rd.length;
+    const global = avg(d=>troGlobal(d))*100;
+    const color = global>=90?'var(--green)':global>=80?'var(--orange)':'var(--red)';
+    return `<div class="region-card">
+      <div class="region-card-header">
+        <div>
+          <div class="region-name">${reg.replace('REGION ','')}</div>
+          <div class="region-count">${rd.length} agences</div>
+        </div>
+        <div class="region-tro-big" style="color:${color}">${global.toFixed(1)}%</div>
+      </div>
+      <div class="region-indicators">
+        <div class="reg-ind">
+          <div class="reg-ind-label">Ressources</div>
+          <div class="reg-ind-value" style="color:${troColor(avg(d=>tro(d.rReal,d.rObj)))}">${(avg(d=>tro(d.rReal,d.rObj))*100).toFixed(1)}%</div>
+        </div>
+        <div class="reg-ind">
+          <div class="reg-ind-label">Emplois</div>
+          <div class="reg-ind-value" style="color:${troColor(avg(d=>tro(d.eReal,d.eObj)))}">${(avg(d=>tro(d.eReal,d.eObj))*100).toFixed(1)}%</div>
+        </div>
+        <div class="reg-ind">
+          <div class="reg-ind-label">NEER</div>
+          <div class="reg-ind-value" style="color:${troColor(avg(d=>tro(d.nReal,d.nObj)))}">${(avg(d=>tro(d.nReal,d.nObj))*100).toFixed(1)}%</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Radar / grouped bar
+  if(chartRegions) chartRegions.destroy();
+  const labels = ['Ressources','Emplois','Crédits Hab.','Crédits Conso','NEER','Conquête'];
+  const colors = ['rgba(0,212,170,0.7)','rgba(59,130,246,0.7)','rgba(245,158,11,0.7)','rgba(239,68,68,0.7)'];
+  chartRegions = new Chart(document.getElementById('chart-regions'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets: regions.map((reg,i)=>{
+        const rd = state.data.filter(d=>d.reg===reg);
+        const avg = k => rd.length?rd.reduce((s,d)=>s+k(d),0)/rd.length:0;
+        return {
+          label:reg.replace('REGION ',''),
+          data:[
+            avg(d=>tro(d.rReal,d.rObj))*100,
+            avg(d=>tro(d.eReal,d.eObj))*100,
+            avg(d=>tro(d.hReal,d.hObj))*100,
+            avg(d=>tro(d.cReal,d.cObj))*100,
+            avg(d=>tro(d.nReal,d.nObj))*100,
+            avg(d=>tro(d.qReal,d.qObj))*100,
+          ].map(v=>+v.toFixed(1)),
+          backgroundColor:colors[i],borderRadius:4
+        };
+      })
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#6b7a99',font:{family:'DM Sans',size:11}}}},
+      scales:{
+        x:{ticks:{color:'#6b7a99',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'},min:50,max:115}
+      }
+    }
+  });
+}
+
+function troColor(t){ return t>=0.9?'var(--green)':t>=0.8?'var(--orange)':'var(--red)'; }
+
+// ═══════════════════════════════════════════════════
+// HISTORIQUE
+// ═══════════════════════════════════════════════════
+let chartHistory=null;
+
+function renderHistorique(){
+  // Build sample history
+  if(state.history.length===0){
+    for(let s=8;s<=state.semaine;s++){
+      const variation = ()=> 0.85 + Math.random()*0.15;
+      state.history.push({
+        semaine:s, annee:state.annee,
+        troRes: variation(), troEmp: variation(),
+        troHab: variation(), troNeer: variation(),
+        troGlobal: variation(), nbAgences: state.data.length
+      });
+    }
+  }
+
+  const chips = document.getElementById('week-chips');
+  chips.innerHTML = state.history.map(h=>
+    `<div class="week-chip${h.semaine===state.semaine?' active':''}" onclick="selectWeek(${h.semaine})">S${h.semaine}</div>`
+  ).join('');
+
+  const tbody = document.getElementById('history-table-body');
+  tbody.innerHTML = [...state.history].reverse().map(h=>`
+    <tr>
+      <td><strong>S${h.semaine} / ${h.annee}</strong></td>
+      <td><span class="tro-pill ${h.troRes>=0.9?'tro-green':h.troRes>=0.8?'tro-orange':'tro-red'}">${(h.troRes*100).toFixed(1)}%</span></td>
+      <td><span class="tro-pill ${h.troEmp>=0.9?'tro-green':h.troEmp>=0.8?'tro-orange':'tro-red'}">${(h.troEmp*100).toFixed(1)}%</span></td>
+      <td><span class="tro-pill ${h.troHab>=0.9?'tro-green':h.troHab>=0.8?'tro-orange':'tro-red'}">${(h.troHab*100).toFixed(1)}%</span></td>
+      <td><span class="tro-pill ${h.troNeer>=0.9?'tro-green':h.troNeer>=0.8?'tro-orange':'tro-red'}">${(h.troNeer*100).toFixed(1)}%</span></td>
+      <td><span class="tro-pill ${h.troGlobal>=0.9?'tro-green':h.troGlobal>=0.8?'tro-orange':'tro-red'}" style="font-size:13px;">${(h.troGlobal*100).toFixed(1)}%</span></td>
+      <td>${h.nbAgences}</td>
+    </tr>`).join('');
+
+  if(chartHistory) chartHistory.destroy();
+  chartHistory = new Chart(document.getElementById('chart-history'),{
+    type:'line',
+    data:{
+      labels: state.history.map(h=>'S'+h.semaine),
+      datasets:[
+        {label:'TRO Global',data:state.history.map(h=>+(h.troGlobal*100).toFixed(1)),borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,0.08)',tension:0.4,pointRadius:5,pointBackgroundColor:'#00d4aa',fill:true},
+        {label:'TRO Ressources',data:state.history.map(h=>+(h.troRes*100).toFixed(1)),borderColor:'#3b82f6',tension:0.4,pointRadius:3,fill:false},
+        {label:'TRO NEER',data:state.history.map(h=>+(h.troNeer*100).toFixed(1)),borderColor:'#f59e0b',tension:0.4,pointRadius:3,fill:false},
+        {label:'Cible 90%',data:state.history.map(()=>90),borderColor:'rgba(255,255,255,0.15)',borderDash:[6,4],pointRadius:0,fill:false},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#6b7a99',font:{family:'DM Sans',size:11}}}},
+      scales:{
+        x:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#6b7a99',font:{family:'DM Mono',size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'},min:70,max:110}
+      }
+    }
+  });
+}
+
+function selectWeek(s){
+  document.querySelectorAll('.week-chip').forEach(c=>{
+    c.classList.toggle('active', parseInt(c.textContent.replace('S',''))===s);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// SAISIE ACTIONS
+// ═══════════════════════════════════════════════════
+function saveData(){
+  const ag = document.getElementById('form-agence').value;
+  if(!ag){ showToast('⚠️ Veuillez sélectionner une agence'); return; }
+
+  const entry = {
+    ag, 
+    gr: document.getElementById('form-groupe').value,
+    reg: document.getElementById('form-region').value,
+    rDec:+document.getElementById('f-res-dec').value||0,
+    rReal:+document.getElementById('f-res-real').value||0,
+    rObj:+document.getElementById('f-res-obj').value||0,
+    eDec:+document.getElementById('f-emp-dec').value||0,
+    eReal:+document.getElementById('f-emp-real').value||0,
+    eObj:+document.getElementById('f-emp-obj').value||0,
+    hReal:+document.getElementById('f-hab-real').value||0,
+    hObj:+document.getElementById('f-hab-obj').value||0,
+    cReal:+document.getElementById('f-conso-real').value||0,
+    cObj:+document.getElementById('f-conso-obj').value||0,
+    nReal:+document.getElementById('f-neer-real').value||0,
+    nObj:+document.getElementById('f-neer-obj').value||0,
+    qReal:+document.getElementById('f-conq-real').value||0,
+    qObj:+document.getElementById('f-conq-obj').value||0,
+    banca:+document.getElementById('f-banca').value||0,
+  };
+
+  state.semaine = +document.getElementById('form-semaine').value;
+  state.annee   = +document.getElementById('form-annee').value;
+
+  const idx = state.data.findIndex(d=>d.ag===ag);
+  if(idx>=0) state.data[idx] = entry;
+  else state.data.push(entry);
+
+  persist();
+  updateSemaineBadge();
+  renderDashboard();
+  renderRanking();
+  renderRegions();
+  showToast('✅ Données enregistrées pour '+ag);
+  clearForm();
+}
+
+function clearForm(){
+  ['f-res-dec','f-res-real','f-res-obj','f-emp-dec','f-emp-real','f-emp-obj',
+   'f-hab-real','f-hab-obj','f-conso-real','f-conso-obj','f-neer-real','f-neer-obj',
+   'f-conq-real','f-conq-obj','f-banca'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('form-agence').value='';
+  document.getElementById('form-groupe').value='';
+  document.getElementById('form-region').value='';
+}
+
+function nouvelleSemaine(){
+  // Archive current week to history
+  const avg = k => state.data.reduce((s,d)=>s+k(d),0)/state.data.length;
+  state.history.push({
+    semaine: state.semaine, annee: state.annee,
+    troRes: avg(d=>tro(d.rReal,d.rObj)),
+    troEmp: avg(d=>tro(d.eReal,d.eObj)),
+    troHab: avg(d=>tro(d.hReal,d.hObj)),
+    troNeer: avg(d=>tro(d.nReal,d.nObj)),
+    troGlobal: avg(d=>troGlobal(d)),
+    nbAgences: state.data.length
+  });
+  
+  // Increment week, keep objectives, clear actuals
+  state.semaine++;
+  state.data = state.data.map(d=>({...d, rReal:0, eReal:0, hReal:0, cReal:0, nReal:0, qReal:0, banca:0}));
+  
+  persist();
+  updateSemaineBadge();
+  renderDashboard();
+  renderHistorique();
+  showToast('🔄 Semaine S'+state.semaine+' prête — données S'+(state.semaine-1)+' archivées !');
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function showSection(id, el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  el.classList.add('active');
+
+  // Re-render charts when switching to ensure sizing
+  setTimeout(()=>{
+    if(id==='dashboard') renderDashboard();
+    if(id==='ranking') renderRanking();
+    if(id==='regions') renderRegions();
+    if(id==='historique') renderHistorique();
+  }, 50);
+}
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function exportPDF(){ window.print(); }
+</script>
+
+</body>
+</html>
